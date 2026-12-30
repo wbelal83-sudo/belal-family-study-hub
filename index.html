@@ -29,6 +29,20 @@
   .plain{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:18px}
   .plain li{margin:8px 0 8px 20px}
   .tag{display:inline-block;background:var(--gold);color:#1a1400;font-weight:800;border-radius:999px;padding:2px 12px;font-size:14px;margin-bottom:8px}
+
+  .exam-bar{position:sticky;top:64px;background:#10294f;border:1px solid var(--border);border-radius:14px;padding:14px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;z-index:5}
+  .timer{font-size:28px;font-weight:900;color:var(--gold);font-variant-numeric:tabular-nums}
+  button.btn{border:0;cursor:pointer;min-height:52px}
+  button.btn:disabled{opacity:.5}
+  .q{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:18px;margin-top:14px}
+  .q h4{font-size:17px;margin-bottom:12px;line-height:1.45}
+  .choice{display:block;width:100%;text-align:left;background:#0f2749;color:var(--text);border:1px solid var(--border);border-radius:12px;padding:14px;margin:8px 0;font-size:16px;cursor:pointer;min-height:52px}
+  .choice.sel{border-color:var(--gold);background:#2a3d16;outline:2px solid var(--gold)}
+  .choice.correct{border-color:#35c759;background:#12351f}
+  .choice.wrong{border-color:#ff453a;background:#3d1714}
+  .expl{color:var(--muted);margin-top:10px;display:none}
+  .result{display:none;background:var(--card);border:2px solid var(--gold);border-radius:16px;padding:20px;margin-top:18px}
+  .bigscore{font-size:34px;font-weight:900;color:var(--gold)}
   footer{text-align:center;color:var(--muted);padding:28px 16px 40px;font-size:14px}
 </style>
 </head>
@@ -42,6 +56,7 @@
   <a href="#exams">Exams by Year</a>
   <a href="#study">Study Domains</a>
   <a href="#real">Real Exams Websites</a>
+  <a href="#timed">Timed Exam</a>
 </nav>
 <main>
 
@@ -134,6 +149,69 @@
     <a class="card" href="https://www.prepiii.com/" target="_blank" rel="noopener"><strong>PrepIII</strong><span>prepiii.com</span><span class="btn">▶ Open Website</span></a>
   </div>
 </section>
+
+
+<section id="timed">
+  <h2>Timed Exam — ACT 2 Math</h2>
+  <p>45 questions · 50 minutes · 4 choices each. Press Start, answer all questions, then Submit. The exam auto-submits when time ends.</p>
+  <div class="exam-bar">
+    <div><div>Time remaining</div><div class="timer" id="timer">50:00</div><div id="progress">Answered 0 / 45</div></div>
+    <div>
+      <button class="btn" id="startBtn" type="button">▶ Start Exam</button>
+      <button class="btn" id="submitBtn" type="button" disabled>Submit Exam</button>
+    </div>
+  </div>
+  <div id="examBox"></div>
+  <div class="result" id="resultBox"></div>
+</section>
+<script>
+const QUESTIONS=[{"d": "Algebra", "q": "If 3x + 7 = 25, what is x?", "c": ["5", "6", "7", "8"], "a": 1, "e": "3x=18, so x=6."}, {"d": "Algebra", "q": "A $240 item is discounted by 25%. What is the sale price?", "c": ["$60", "$180", "$200", "$215"], "a": 1, "e": "25% of 240 is 60; 240−60=180."}, {"d": "Algebra", "q": "If x + y = 10 and x − y = 4, what is x?", "c": ["3", "6", "7", "14"], "a": 2, "e": "Add the equations: 2x=14, so x=7."}, {"d": "Algebra", "q": "What are the solutions of x² − 5x + 6 = 0?", "c": ["−2 and −3", "2 and 3", "1 and 6", "−1 and 6"], "a": 1, "e": "Factor: (x−2)(x−3)=0."}, {"d": "Algebra", "q": "What is the slope of the line through (2,3) and (6,11)?", "c": ["1/2", "1", "2", "4"], "a": 2, "e": "Slope=(11−3)/(6−2)=8/4=2."}, {"d": "Algebra", "q": "Solve 2x − 3 > 9.", "c": ["x > 3", "x > 6", "x < 6", "x > 12"], "a": 1, "e": "2x>12, so x>6."}, {"d": "Algebra", "q": "Two quantities are in ratio 3:5 and total 64. What is the larger quantity?", "c": ["24", "32", "40", "48"], "a": 2, "e": "8 parts total, each 8; larger is 5×8=40."}, {"d": "Algebra", "q": "What is 2³ · 2⁴?", "c": ["32", "64", "128", "256"], "a": 2, "e": "Add exponents: 2⁷=128."}, {"d": "Algebra", "q": "What are the solutions of |x − 4| = 3?", "c": ["1 and 7", "−1 and 7", "1 and −7", "4 and 3"], "a": 0, "e": "x−4=3 or x−4=−3, giving 7 or 1."}, {"d": "Functions", "q": "If f(x)=2x²−3, what is f(3)?", "c": ["9", "12", "15", "18"], "a": 2, "e": "2(9)−3=15."}, {"d": "Functions", "q": "If f(x)=3x and g(x)=x+2, what is f(g(4))?", "c": ["12", "14", "18", "20"], "a": 2, "e": "g(4)=6 and f(6)=18."}, {"d": "Functions", "q": "What is the domain of f(x)=√(x−5)?", "c": ["x ≥ 0", "x ≥ 5", "x ≤ 5", "All real x"], "a": 1, "e": "Need x−5 ≥ 0."}, {"d": "Functions", "q": "What is the inverse of f(x)=2x+1?", "c": ["(x−1)/2", "(x+1)/2", "2x−1", "1/(2x+1)"], "a": 0, "e": "Swap x and y and solve: y=(x−1)/2."}, {"d": "Functions", "q": "A population starts at 500 and doubles each hour. How many after 3 hours?", "c": ["1500", "2000", "4000", "8000"], "a": 2, "e": "500·2³=500·8=4000."}, {"d": "Functions", "q": "What is log₂ 32?", "c": ["4", "5", "6", "16"], "a": 1, "e": "2⁵=32."}, {"d": "Functions", "q": "What is the vertex of y=(x−3)²+2?", "c": ["(−3,2)", "(3,2)", "(3,−2)", "(2,3)"], "a": 1, "e": "Vertex form y=(x−h)²+k gives (h,k)=(3,2)."}, {"d": "Functions", "q": "What is the horizontal asymptote of y=(2x+1)/(x−3)?", "c": ["y=0", "y=1", "y=2", "y=3"], "a": 2, "e": "Ratio of leading coefficients is 2/1=2."}, {"d": "Functions", "q": "A linear function has f(0)=4 and f(2)=10. What is f(5)?", "c": ["16", "19", "22", "25"], "a": 1, "e": "Slope=3, so f(x)=3x+4 and f(5)=19."}, {"d": "Geometry", "q": "Two angles of a triangle measure 50° and 60°. What is the third angle?", "c": ["60°", "70°", "80°", "110°"], "a": 1, "e": "180−50−60=70."}, {"d": "Geometry", "q": "What is the area of a circle with radius 5?", "c": ["10π", "20π", "25π", "50π"], "a": 2, "e": "Area=πr²=25π."}, {"d": "Geometry", "q": "A rectangle has perimeter 34 and length 10. What is its width?", "c": ["6", "7", "8", "12"], "a": 1, "e": "2(10+w)=34, so w=7."}, {"d": "Geometry", "q": "A right triangle has legs 9 and 12. What is the hypotenuse?", "c": ["13", "14", "15", "21"], "a": 2, "e": "√(81+144)=√225=15."}, {"d": "Geometry", "q": "What is the volume of a cylinder with radius 3 and height 4?", "c": ["12π", "24π", "36π", "48π"], "a": 2, "e": "V=πr²h=π·9·4=36π."}, {"d": "Geometry", "q": "An angle and its supplement: one measures 110°. What is the other?", "c": ["20°", "70°", "80°", "110°"], "a": 1, "e": "Supplementary angles sum to 180°, so 70°."}, {"d": "Geometry", "q": "What is the midpoint of (2,4) and (8,10)?", "c": ["(5,7)", "(6,7)", "(5,6)", "(10,14)"], "a": 0, "e": "Average coordinates: ((2+8)/2,(4+10)/2)=(5,7)."}, {"d": "Geometry", "q": "Similar figures have scale factor 2. What is the ratio of their areas?", "c": ["2", "3", "4", "8"], "a": 2, "e": "Area ratio is the square: 2²=4."}, {"d": "Geometry", "q": "What is the distance between (0,0) and (3,4)?", "c": ["5", "6", "7", "12"], "a": 0, "e": "√(3²+4²)=5."}, {"d": "Trigonometry & Advanced", "q": "What is sin 30°?", "c": ["1/2", "√3/2", "1", "√2/2"], "a": 0, "e": "Standard angle value."}, {"d": "Trigonometry & Advanced", "q": "For any angle θ, sin²θ + cos²θ equals:", "c": ["0", "1", "2", "tan θ"], "a": 1, "e": "Pythagorean identity."}, {"d": "Trigonometry & Advanced", "q": "What is tan 45°?", "c": ["0", "1/2", "1", "√3"], "a": 2, "e": "sin45=cos45, so tangent is 1."}, {"d": "Trigonometry & Advanced", "q": "On the unit circle, what is cos π?", "c": ["−1", "0", "1/2", "1"], "a": 0, "e": "Angle π points to (−1,0)."}, {"d": "Trigonometry & Advanced", "q": "(3+2i)+(1−5i) equals:", "c": ["4+3i", "4−3i", "2−3i", "4−7i"], "a": 1, "e": "Add real and imaginary parts separately."}, {"d": "Trigonometry & Advanced", "q": "What is i²?", "c": ["1", "−1", "i", "−i"], "a": 1, "e": "By definition i²=−1."}, {"d": "Trigonometry & Advanced", "q": "Arithmetic sequence 3, 7, 11, … What is the 10th term?", "c": ["35", "39", "43", "47"], "a": 1, "e": "3+(10−1)·4=39."}, {"d": "Trigonometry & Advanced", "q": "What is the determinant of [[2,1],[3,4]]?", "c": ["5", "8", "11", "−5"], "a": 0, "e": "2·4−1·3=5."}, {"d": "Trigonometry & Advanced", "q": "180 degrees equals how many radians?", "c": ["π/2", "π", "2π", "3π/2"], "a": 1, "e": "π radians = 180°."}, {"d": "Statistics & Probability", "q": "What is the mean of 4, 6, 10, 12?", "c": ["7", "8", "9", "10"], "a": 1, "e": "Sum 32 divided by 4 is 8."}, {"d": "Statistics & Probability", "q": "What is the median of 3, 7, 9, 15, 21?", "c": ["7", "9", "11", "15"], "a": 1, "e": "Middle value is 9."}, {"d": "Statistics & Probability", "q": "What is the mode of 2, 5, 5, 8, 9?", "c": ["2", "5", "8", "9"], "a": 1, "e": "5 appears most often."}, {"d": "Statistics & Probability", "q": "A bag has 3 red and 7 blue marbles. Probability of red?", "c": ["3/7", "3/10", "7/10", "1/3"], "a": 1, "e": "3 favorable out of 10 total."}, {"d": "Statistics & Probability", "q": "Two fair coins are flipped. Probability both are heads?", "c": ["1/2", "1/3", "1/4", "3/4"], "a": 2, "e": "(1/2)(1/2)=1/4."}, {"d": "Statistics & Probability", "q": "What is the range of data from minimum 5 to maximum 29?", "c": ["5", "24", "29", "34"], "a": 1, "e": "29−5=24."}, {"d": "Statistics & Probability", "q": "How many ways to choose 2 students from 5?", "c": ["5", "10", "20", "25"], "a": 1, "e": "C(5,2)=10."}, {"d": "Statistics & Probability", "q": "A value increases from 80 to 100. What is the percent increase?", "c": ["20%", "25%", "80%", "125%"], "a": 1, "e": "Increase 20 out of 80 = 25%."}, {"d": "Statistics & Probability", "q": "A fair die is rolled. Probability of an even number?", "c": ["1/6", "1/3", "1/2", "2/3"], "a": 2, "e": "3 even outcomes out of 6 = 1/2."}];
+let answers=new Array(QUESTIONS.length).fill(-1), started=false, finished=false, seconds=50*60, tick=null;
+const box=document.getElementById('examBox'), timerEl=document.getElementById('timer'), prog=document.getElementById('progress');
+function render(){
+  box.innerHTML=QUESTIONS.map((q,i)=>`<div class="q" id="q${i}"><span class="tag">${q.d}</span><h4>${i+1}. ${q.q}</h4>`+
+    q.c.map((c,j)=>`<button type="button" class="choice" data-q="${i}" data-c="${j}" disabled>${'ABCD'[j]}. ${c}</button>`).join('')+
+    `<div class="expl" id="e${i}"></div></div>`).join('');
+  box.querySelectorAll('.choice').forEach(b=>b.addEventListener('click',()=>{
+    if(!started||finished)return;
+    const i=+b.dataset.q,j=+b.dataset.c; answers[i]=j;
+    document.querySelectorAll(`[data-q="${i}"]`).forEach(x=>x.classList.toggle('sel',+x.dataset.c===j));
+    prog.textContent='Answered '+answers.filter(a=>a>=0).length+' / 45';
+  }));
+}
+render();
+function fmt(){timerEl.textContent=String(Math.floor(seconds/60)).padStart(2,'0')+':'+String(seconds%60).padStart(2,'0');}
+document.getElementById('startBtn').addEventListener('click',function(){
+  if(started)return; started=true; this.disabled=true; this.textContent='Exam Running';
+  document.getElementById('submitBtn').disabled=false;
+  box.querySelectorAll('.choice').forEach(b=>b.disabled=false);
+  tick=setInterval(()=>{seconds--; fmt(); if(seconds<=0){seconds=0;fmt();finish(true);}},1000);
+});
+document.getElementById('submitBtn').addEventListener('click',()=>finish(false));
+function finish(auto){
+  if(!started||finished)return; finished=true; clearInterval(tick);
+  document.getElementById('submitBtn').disabled=true;
+  let score=0; const dom={};
+  QUESTIONS.forEach((q,i)=>{
+    dom[q.d]=dom[q.d]||[0,0]; dom[q.d][1]++;
+    const ok=answers[i]===q.a; if(ok){score++;dom[q.d][0]++;}
+    document.querySelectorAll(`[data-q="${i}"]`).forEach(b=>{
+      b.disabled=true; const j=+b.dataset.c;
+      if(j===q.a)b.classList.add('correct'); else if(j===answers[i])b.classList.add('wrong');
+    });
+    const e=document.getElementById('e'+i); e.style.display='block';
+    e.innerHTML=(ok?'✅ Correct. ':'❌ Correct answer: '+'ABCD'[q.a]+'. ')+q.e;
+  });
+  const est=Math.max(1,Math.round(1+35*score/45));
+  const r=document.getElementById('resultBox'); r.style.display='block';
+  r.innerHTML=`<div class="bigscore">${score} / 45</div><p><strong>Estimated ACT score: ${est} / 36</strong> (estimate only)</p>`+
+    (auto?'<p>⏰ Time ended — exam auto-submitted.</p>':'')+
+    '<h3>Score by Domain</h3>'+Object.entries(dom).map(([d,v])=>`<p>${d}: <strong>${v[0]} / ${v[1]}</strong></p>`).join('')+
+    '<p style="margin-top:12px">Scroll through the questions below to review correct answers and explanations.</p>';
+  r.scrollIntoView({behavior:'smooth'});
+}
+fmt();
+</script>
 
 </main>
 <footer>Belal Family Study Hub — ACT 2 Math</footer>
