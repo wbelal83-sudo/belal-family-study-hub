@@ -57,6 +57,7 @@
   <a href="#study">Study Domains</a>
   <a href="#real">Real Exams Websites</a>
   <a href="#amr">Amr Mustafa Material</a>
+  <a href="#practice">Interactive Practice</a>
   <a href="#timed">Timed Exam</a>
 </nav>
 <main>
@@ -149,6 +150,8 @@
     <a class="card" href="exams/ACT_Math_Question_Bank.pdf" target="_blank" rel="noopener"><strong>ACT Math Question Bank (75 Questions)</strong><span>Practice questions with answers and explanations</span><span class="btn">📄 Open PDF</span></a>
     <a class="card" href="exams/ACT_Math_Algebra_Practice_Typed.pdf" target="_blank" rel="noopener"><strong>ACT Math Algebra Practice — Question Bank (38 Questions)</strong><span>Typed algebra practice with answers and explanations</span><span class="btn">📄 Open PDF</span></a>
       <a class="card" href="exams/ACT_Math_Geometry_Practice_Typed.pdf" target="_blank" rel="noopener"><strong>ACT Math Geometry Practice — Question Bank (30 Questions)</strong><span>Tagged Easy / Medium / Hard · answers and explanations</span><span class="btn">📄 Open PDF</span></a>
+    <a class="card" href="exams/ACT_Math_Shahin_Study_Material_Typed.pdf" target="_blank" rel="noopener"><strong>ACT Math Shahin Study Material</strong><span>Typed study material by domain</span><span class="btn">📄 Open PDF</span></a>
+    <a class="card" href="exams/ACT_Math_Shahin_Question_Bank_Typed.pdf" target="_blank" rel="noopener"><strong>ACT Math Shahin Question Bank (50 Questions)</strong><span>Tagged Easy / Medium / Hard · answer sheet and explanations</span><span class="btn">📄 Open PDF</span></a>
   </div>
 </section>
 
@@ -180,6 +183,72 @@
   </div>
 </section>
 
+
+<section id="practice">
+  <h2>Interactive Question Practice</h2>
+  <p>Answer one question at a time and get instant feedback. Every question shows its domain and level tag.</p>
+  <div class="plain" style="margin-top:16px">
+    <label for="pqFilter" style="font-weight:800">Domain:</label>
+    <select id="pqFilter" style="font-size:16px;padding:10px;border-radius:10px;margin-left:8px">
+      <option value="All">All Domains</option>
+      <option>Algebra</option><option>Functions</option><option>Geometry</option>
+      <option>Trigonometry &amp; Advanced Math</option><option>Statistics &amp; Probability</option>
+    </select>
+    <p id="pqProgress" style="margin-top:12px;color:var(--muted)"></p>
+    <div id="pqBox"></div>
+    <p id="pqFeedback" aria-live="polite" style="margin-top:12px;font-weight:800"></p>
+    <p id="pqExpl" style="color:var(--muted);margin-top:6px"></p>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px">
+      <button class="btn" id="pqNext" type="button" disabled>Next Question</button>
+      <button class="btn" id="pqRestart" type="button">Restart Practice</button>
+    </div>
+    <p id="pqScore" style="margin-top:12px;font-weight:800;color:var(--gold)"></p>
+  </div>
+</section>
+<script>
+const PQ_QUESTIONS=[{"d": "Algebra", "lvl": "Easy", "q": "If 4x + 11 = 39, what is x?", "c": ["7", "6", "8", "5"], "a": 0, "e": "4x = 28, so x = 7."}, {"d": "Algebra", "lvl": "Easy", "q": "Boys and girls in a class are in ratio 2:3. There are 30 students. How many are girls?", "c": ["12", "18", "15", "20"], "a": 1, "e": "5 parts total, each part is 6; girls = 3 × 6 = 18."}, {"d": "Algebra", "lvl": "Easy", "q": "What is 15% of 320?", "c": ["32", "42", "48", "64"], "a": 2, "e": "0.15 × 320 = 48."}, {"d": "Algebra", "lvl": "Medium", "q": "If x + y = 14 and x − y = 2, what is y?", "c": ["8", "7", "5", "6"], "a": 3, "e": "Adding gives 2x = 16, x = 8, so y = 6."}, {"d": "Functions", "lvl": "Easy", "q": "If f(x) = x² − 4, what is f(−3)?", "c": ["13", "−13", "5", "−5"], "a": 2, "e": "(−3)² − 4 = 9 − 4 = 5."}, {"d": "Functions", "lvl": "Easy", "q": "What is log₁₀(1000)?", "c": ["2", "10", "100", "3"], "a": 3, "e": "10³ = 1000."}, {"d": "Functions", "lvl": "Medium", "q": "What is the domain of f(x) = 1/(x − 4)?", "c": ["All real x except 4", "All real x", "x > 4", "x < 4"], "a": 0, "e": "The denominator cannot be zero."}, {"d": "Functions", "lvl": "Medium", "q": "If f(x) = 2x − 1 and g(x) = x², what is f(g(3))?", "c": ["35", "17", "11", "25"], "a": 1, "e": "g(3) = 9 and f(9) = 17."}, {"d": "Geometry", "lvl": "Easy", "q": "What is the supplement of a 65° angle?", "c": ["25°", "115°", "125°", "65°"], "a": 1, "e": "180 − 65 = 115."}, {"d": "Geometry", "lvl": "Easy", "q": "A triangle has base 10 and height 6. Its area is:", "c": ["60", "16", "30", "36"], "a": 2, "e": "(10 × 6)/2 = 30."}, {"d": "Geometry", "lvl": "Medium", "q": "Each exterior angle of a regular pentagon measures:", "c": ["108°", "60°", "90°", "72°"], "a": 3, "e": "360/5 = 72."}, {"d": "Geometry", "lvl": "Medium", "q": "An inscribed angle intercepts an arc of 140°. The angle measures:", "c": ["70°", "140°", "280°", "40°"], "a": 0, "e": "An inscribed angle is half its arc."}, {"d": "Trigonometry & Advanced Math", "lvl": "Easy", "q": "What is cos 60°?", "c": ["√3/2", "1/2", "√2/2", "1"], "a": 1, "e": "Standard angle value."}, {"d": "Trigonometry & Advanced Math", "lvl": "Easy", "q": "In a right triangle, tan θ equals:", "c": ["Adjacent/hypotenuse", "Hypotenuse/opposite", "Opposite/adjacent", "Adjacent/opposite"], "a": 2, "e": "Tangent is opposite over adjacent."}, {"d": "Trigonometry & Advanced Math", "lvl": "Medium", "q": "On the unit circle, what is sin(3π/2)?", "c": ["1", "0", "1/2", "−1"], "a": 3, "e": "The point is (0, −1), so sine is −1."}, {"d": "Trigonometry & Advanced Math", "lvl": "Medium", "q": "Two sides of a triangle are 5 and 7 with included angle 60°. The third side is:", "c": ["√39", "√74", "6", "√109"], "a": 0, "e": "c² = 25 + 49 − 2(5)(7)(1/2) = 39."}, {"d": "Statistics & Probability", "lvl": "Easy", "q": "What is the median of 2, 5, 9, 11?", "c": ["5", "9", "6", "7"], "a": 3, "e": "Average the middle two: (5 + 9)/2 = 7."}, {"d": "Statistics & Probability", "lvl": "Easy", "q": "What is the mode of 4, 4, 7, 9, 9, 9, 12?", "c": ["9", "4", "7", "12"], "a": 0, "e": "9 appears most often."}, {"d": "Statistics & Probability", "lvl": "Medium", "q": "A class has 10 students averaging 70 and 20 students averaging 85. What is the overall mean?", "c": ["77.5", "80", "75", "82.5"], "a": 1, "e": "(10×70 + 20×85)/30 = 2400/30 = 80."}, {"d": "Statistics & Probability", "lvl": "Medium", "q": "A bag has 4 red and 6 blue marbles. Two are drawn without replacement. What is the probability both are red?", "c": ["4/25", "2/15", "1/5", "8/45"], "a": 1, "e": "(4/10)(3/9) = 12/90 = 2/15."}];
+let pqList=PQ_QUESTIONS.slice(), pqIdx=0, pqCorrect=0, pqAnswered=0, pqLocked=false;
+const pqBox=document.getElementById('pqBox'), pqFeedback=document.getElementById('pqFeedback'),
+pqExpl=document.getElementById('pqExpl'), pqNext=document.getElementById('pqNext'),
+pqScore=document.getElementById('pqScore'), pqProgress=document.getElementById('pqProgress');
+function pqRender(){
+  pqLocked=false; pqFeedback.textContent=''; pqExpl.textContent=''; pqNext.disabled=true;
+  if(pqIdx>=pqList.length){
+    pqBox.innerHTML='<h3>Practice Complete</h3><p>You answered '+pqCorrect+' of '+pqList.length+' correctly.</p>';
+    pqProgress.textContent='Done'; pqNext.disabled=true; pqUpdateScore(); return;
+  }
+  const q=pqList[pqIdx];
+  pqProgress.textContent='Question '+(pqIdx+1)+' of '+pqList.length;
+  pqBox.innerHTML='<div class="q"><span class="tag">'+q.d+' \u00b7 '+q.lvl+'</span><h4>'+q.q+'</h4>'+
+    q.c.map((c,j)=>'<button type="button" class="choice" data-pq="'+j+'">'+'ABCD'[j]+'. '+c+'</button>').join('')+'</div>';
+  pqBox.querySelectorAll('.choice').forEach(b=>b.addEventListener('click',()=>pqAnswer(+b.dataset.pq)));
+  pqUpdateScore();
+}
+function pqUpdateScore(){ pqScore.textContent='Score: '+pqCorrect+' correct of '+pqAnswered+' answered'; }
+function pqAnswer(j){
+  if(pqLocked) return; pqLocked=true;
+  const q=pqList[pqIdx], ok=(j===q.a); pqAnswered++; if(ok) pqCorrect++;
+  pqBox.querySelectorAll('.choice').forEach(b=>{
+    b.disabled=true; const k=+b.dataset.pq;
+    if(k===q.a) b.classList.add('correct'); else if(k===j) b.classList.add('wrong');
+  });
+  pqFeedback.textContent=ok?'\u2705 Correct!':'\u274c Wrong \u2014 correct answer is '+'ABCD'[q.a]+'.';
+  pqFeedback.style.color=ok?'#35c759':'#ff453a';
+  pqExpl.textContent=q.e;
+  pqNext.disabled=false;
+  pqNext.textContent=(pqIdx===pqList.length-1)?'See Final Score':'Next Question';
+  pqUpdateScore();
+}
+pqNext.addEventListener('click',()=>{ pqIdx++; pqRender(); });
+function pqStart(){
+  const f=document.getElementById('pqFilter').value;
+  pqList=(f==='All')?PQ_QUESTIONS.slice():PQ_QUESTIONS.filter(q=>q.d===f);
+  pqIdx=0; pqCorrect=0; pqAnswered=0; pqNext.textContent='Next Question'; pqRender();
+}
+document.getElementById('pqFilter').addEventListener('change',pqStart);
+document.getElementById('pqRestart').addEventListener('click',pqStart);
+pqRender();
+</script>
 
 <section id="timed">
   <h2>Timed Exam — ACT 2 Math</h2>
